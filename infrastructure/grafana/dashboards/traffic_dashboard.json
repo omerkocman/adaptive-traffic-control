@@ -125,7 +125,7 @@
                 "color": { "field": "queue", "fixed": "dark-green" },
                 "opacity": 0.85,
                 "rotation": { "fixed": 0, "max": 360, "min": -360, "mode": "mod" },
-                "size": { "field": "queue", "fixed": 10, "max": 22, "min": 8 },
+                "size": { "field": "queue", "fixed": 10, "max": 18, "min": 8 },
                 "symbol": { "fixed": "img/icons/marker/circle.svg", "mode": "fixed" },
                 "text": { "field": "junction_code", "fixed": "", "mode": "field" },
                 "textConfig": { "fontSize": 13, "offsetX": 14, "offsetY": 0, "textAlign": "left", "textBaseline": "middle" }
@@ -138,7 +138,7 @@
           }
         ],
         "tooltip": { "mode": "details" },
-        "view": { "allLayers": true, "id": "coords", "lat": 52.5162, "lon": 13.3685, "zoom": 15 }
+        "view": { "allLayers": true, "id": "coords", "lat": 52.5162, "lon": 13.3685, "zoom": 14.2 }
       },
       "targets": [
         {
@@ -160,7 +160,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2, "showPoints": "never" },
+          "custom": { "drawStyle": "line", "fillOpacity": 12, "lineWidth": 2, "showPoints": "never" },
           "unit": "short"
         },
         "overrides": []
@@ -168,7 +168,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 7 },
       "id": 3,
       "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "mean", "max"] },
         "tooltip": { "mode": "multi" }
       },
       "targets": [
@@ -177,8 +177,24 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT recorded_at AS time, junction_code, avg_queue_length FROM traffic.windowed_metrics WHERE $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "rawSql": "SELECT recorded_at AS time, avg_queue_length AS K1 FROM traffic.windowed_metrics WHERE junction_code = 'K1' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
           "refId": "A"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_queue_length AS K2 FROM traffic.windowed_metrics WHERE junction_code = 'K2' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_queue_length AS K3 FROM traffic.windowed_metrics WHERE junction_code = 'K3' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "C"
         }
       ],
       "title": "Average Queue Length by Junction (Vehicles)",
@@ -191,7 +207,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2, "showPoints": "never" },
+          "custom": { "drawStyle": "line", "fillOpacity": 12, "lineWidth": 2, "showPoints": "never" },
           "unit": "s"
         },
         "overrides": []
@@ -199,7 +215,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 7 },
       "id": 4,
       "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "mean", "max"] },
         "tooltip": { "mode": "multi" }
       },
       "targets": [
@@ -208,8 +224,24 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT recorded_at AS time, junction_code, avg_waiting_time FROM traffic.windowed_metrics WHERE $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "rawSql": "SELECT recorded_at AS time, avg_waiting_time AS K1 FROM traffic.windowed_metrics WHERE junction_code = 'K1' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
           "refId": "A"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_waiting_time AS K2 FROM traffic.windowed_metrics WHERE junction_code = 'K2' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_waiting_time AS K3 FROM traffic.windowed_metrics WHERE junction_code = 'K3' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "C"
         }
       ],
       "title": "Average Waiting Time by Junction (seconds)",
@@ -230,7 +262,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 0, "y": 14 },
       "id": 5,
       "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "mean", "min"] },
         "tooltip": { "mode": "multi" }
       },
       "targets": [
@@ -239,8 +271,24 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT recorded_at AS time, junction_code, avg_speed FROM traffic.windowed_metrics WHERE $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "rawSql": "SELECT recorded_at AS time, avg_speed AS K1 FROM traffic.windowed_metrics WHERE junction_code = 'K1' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
           "refId": "A"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_speed AS K2 FROM traffic.windowed_metrics WHERE junction_code = 'K2' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_speed AS K3 FROM traffic.windowed_metrics WHERE junction_code = 'K3' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "C"
         }
       ],
       "title": "Average Speed by Junction (m/s)",
@@ -261,7 +309,7 @@
       "gridPos": { "h": 7, "w": 12, "x": 12, "y": 14 },
       "id": 6,
       "options": {
-        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true },
+        "legend": { "displayMode": "table", "placement": "bottom", "showLegend": true, "calcs": ["lastNotNull", "mean", "max"] },
         "tooltip": { "mode": "multi" }
       },
       "targets": [
@@ -270,8 +318,24 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT recorded_at AS time, junction_code, avg_lane_occupancy FROM traffic.windowed_metrics WHERE $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "rawSql": "SELECT recorded_at AS time, avg_lane_occupancy AS K1 FROM traffic.windowed_metrics WHERE junction_code = 'K1' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
           "refId": "A"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_lane_occupancy AS K2 FROM traffic.windowed_metrics WHERE junction_code = 'K2' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, avg_lane_occupancy AS K3 FROM traffic.windowed_metrics WHERE junction_code = 'K3' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "C"
         }
       ],
       "title": "Lane Occupancy by Junction (%)",
@@ -316,8 +380,24 @@
           "editorType": "sql",
           "format": 1,
           "queryType": "sql",
-          "rawSql": "SELECT recorded_at AS time, junction_code, active_plan FROM traffic.windowed_metrics WHERE $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "rawSql": "SELECT recorded_at AS time, active_plan AS K1 FROM traffic.windowed_metrics WHERE junction_code = 'K1' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
           "refId": "A"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, active_plan AS K2 FROM traffic.windowed_metrics WHERE junction_code = 'K2' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "B"
+        },
+        {
+          "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-traffic" },
+          "editorType": "sql",
+          "format": 1,
+          "queryType": "sql",
+          "rawSql": "SELECT recorded_at AS time, active_plan AS K3 FROM traffic.windowed_metrics WHERE junction_code = 'K3' AND $__timeFilter(recorded_at) ORDER BY recorded_at",
+          "refId": "C"
         }
       ],
       "title": "Selected Signal Plan Timeline (K1 - K2 - K3)",
@@ -431,5 +511,5 @@
   "timezone": "browser",
   "title": "Adaptive Traffic Signal Control - Live Monitor",
   "uid": "adaptive-traffic-live",
-  "version": 1
+  "version": 2
 }
