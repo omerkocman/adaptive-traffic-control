@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: AdaptiveTrafficDashboards
+    orgId: 1
+    folder: Traffic Control
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
