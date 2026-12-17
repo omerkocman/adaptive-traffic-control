@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<configuration>
+    <input>
+        <net-file value="../../network/osm.net.xml.gz" />
+        <route-files value="routes.rou.xml" />
+        <additional-files value="../../network/tls_plans.add.xml" />
+    </input>
+    <time>
+        <begin value="0" />
+        <end value="1200" />
+        <step-length value="1.0" />
+    </time>
+    <processing>
+        <time-to-teleport value="300" />
+    </processing>
+    <report>
+        <no-step-log value="true" />
+    </report>
+</configuration>
