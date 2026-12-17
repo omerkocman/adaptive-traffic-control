@@ -1,0 +1,68 @@
+network:
+  net_path: sumo/network/osm.net.xml.gz
+  tls_plans_path: sumo/network/tls_plans.add.xml
+  corridor_name: Ebertstrasse Corridor (Berlin)
+
+plans:
+  fixed: fixed_default
+  low: plan_low
+  medium: plan_medium
+  high_main: plan_high_main
+  high_side: plan_high_side
+
+plan_durations:
+  fixed_default:
+    main_green: 30
+    side_green: 30
+  plan_low:
+    main_green: 30
+    side_green: 30
+  plan_medium:
+    main_green: 42
+    side_green: 24
+  plan_high_main:
+    main_green: 54
+    side_green: 18
+  plan_high_side:
+    main_green: 20
+    side_green: 48
+
+junctions:
+  - code: K1
+    tl_id: GS_cluster_1348697004_1447899974
+    name: Ebertstrasse / Dorotheenstrasse
+    lat: 52.518708
+    lon: 13.368154
+    main_edges:
+      - "131577613#0"
+    side_edges:
+      - "-176273730#2"
+      - "171484594#0"
+    main_phase_indices: [2]
+    side_phase_indices: [0]
+
+  - code: K2
+    tl_id: GS_cluster_26870674_26873454_3463621768_3463621770
+    name: Ebertstrasse / Strasse des 17. Juni
+    lat: 52.516228
+    lon: 13.367732
+    main_edges:
+      - "154041912#0"
+      - "320420916#0"
+    side_edges:
+      - "78298215#0"
+    main_phase_indices: [0]
+    side_phase_indices: [4]
+
+  - code: K3
+    tl_id: GS_cluster_25661285_26870585
+    name: Ebertstrasse / Behrenstrasse
+    lat: 52.513613
+    lon: 13.369260
+    main_edges:
+      - "320420913#0"
+      - "555858098#0"
+    side_edges:
+      - "-320462164#6"
+    main_phase_indices: [0]
+    side_phase_indices: [4]

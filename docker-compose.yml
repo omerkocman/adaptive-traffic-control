@@ -1,0 +1,97 @@
+services:
+  kafka:
+    image: apache/kafka:3.8.1
+    container_name: traffic-kafka
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  kafka-init:
+    image: apache/kafka:3.8.1
+    container_name: traffic-kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
+      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
+      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
+      TOPIC_CONTROL_APPLIED: ${TOPIC_CONTROL_APPLIED:-traffic.control.applied}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_RAW_TELEMETRY}" --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_WINDOWED_METRICS}" --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_CONTROL_COMMANDS}" --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_CONTROL_APPLIED}" --partitions 3 --replication-factor 1
+        echo "Kafka topics initialized:"
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+
+  sumo:
+    build:
+      context: .
+      dockerfile: sumo/Dockerfile
+    container_name: traffic-sumo
+    ports:
+      - "${SUMO_PORT:-8813}:8813"
+    environment:
+      SCENARIO: ${SCENARIO:-bottleneck}
+      SUMO_SEED: ${SUMO_SEED:-42}
+      SUMO_PORT: 8813
+
+  producer:
+    build:
+      context: .
+      dockerfile: services/producer/Dockerfile
+    container_name: traffic-producer
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      sumo:
+        condition: service_started
+    environment:
+      SUMO_HOST: ${SUMO_HOST:-sumo}
+      SUMO_PORT: ${SUMO_PORT:-8813}
+      SCENARIO: ${SCENARIO:-bottleneck}
+      SUMO_SEED: ${SUMO_SEED:-42}
+      CONTROL_MODE: ${CONTROL_MODE:-adaptive}
+      STEP_DELAY_MS: ${STEP_DELAY_MS:-200}
+      LOOP_SIMULATION: ${LOOP_SIMULATION:-true}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
+      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
+      TOPIC_CONTROL_APPLIED: ${TOPIC_CONTROL_APPLIED:-traffic.control.applied}
+
+  spark-processor:
+    build:
+      context: .
+      dockerfile: services/spark_processor/Dockerfile
+    container_name: traffic-spark
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
+      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
+      SPARK_SHUFFLE_PARTITIONS: ${SPARK_SHUFFLE_PARTITIONS:-3}
