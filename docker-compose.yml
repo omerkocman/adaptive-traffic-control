@@ -156,7 +156,7 @@ services:
     image: grafana/grafana:11.2.0
     container_name: traffic-grafana
     ports:
-      - "3000:3000"
+      - "${GRAFANA_PORT:-3001}:3000"
     depends_on:
       clickhouse:
         condition: service_healthy

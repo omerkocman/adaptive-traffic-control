@@ -130,7 +130,7 @@ docker compose up -d --build
 This starts all services in order: `kafka` -> `kafka-init` -> `sumo` + `producer` + `spark-processor` + `decision-engine` + `clickhouse` + `clickhouse-sink` + `grafana`.
 
 ### 3. Open the Live Grafana Dashboard
-* URL: `http://localhost:3000`
+* URL: `http://localhost:3001` *(configurable via `GRAFANA_PORT` in `.env`)*
 * Default login: `admin` / `admin`
 * Navigate to **Dashboards -> Traffic Control -> Adaptive Traffic Signal Control - Live Monitor**.
 
