@@ -95,3 +95,19 @@ services:
       TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
       TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
       SPARK_SHUFFLE_PARTITIONS: ${SPARK_SHUFFLE_PARTITIONS:-3}
+
+  decision-engine:
+    build:
+      context: .
+      dockerfile: services/decision_engine/Dockerfile
+    container_name: traffic-decision
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      spark-processor:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
+      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
+      CONTROL_MODE: ${CONTROL_MODE:-adaptive}
