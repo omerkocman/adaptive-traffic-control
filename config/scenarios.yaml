@@ -1,0 +1,112 @@
+simulation:
+  begin_seconds: 0
+  end_seconds: 1200
+  step_length: 1.0
+  time_to_teleport: 300
+  default_seeds: [42, 101, 202]
+
+vehicle_type:
+  id: car
+  accel: 2.6
+  decel: 4.5
+  sigma: 0.5
+  length: 4.5
+  minGap: 2.5
+  maxSpeed: 13.89
+
+routes:
+  # Primary Ebertstrasse corridor (K1 - K2 - K3) and cross streets
+  r_main_nb_west: "555858098#0 154041920 320420916#0 131577613#0 -909333702"
+  r_main_nb_east: "555858098#0 154041920 320420916#0 131577613#0 68711084#0"
+  r_main_sb_west: "171484594#0 154041912#0 785302399#0 320420913#0 154041918#0"
+  r_main_sb_east: "-176273730#2 154041912#0 785302399#0 320420913#0 154041918#0"
+  r_k1_ew: "-176273730#2 -909333702"
+  r_k1_we: "171484594#0 68711084#0"
+  r_k2_side_north: "78298215#0 131577613#0 -909333702"
+  r_k2_side_south: "78298215#0 785302399#0 320420913#0 154041918#0"
+  r_k3_side_north: "-320462164#6 154041920 320420916#0 131577613#0 -909333702"
+  r_k3_side_west: "-320462164#6 154041920 320420916#0 1164203952#0"
+  # Light background routes across the remaining city streets
+  r_bg_udl_wilhelm: "1119935543#0 155186522#0 24913267#0 326116286#0 1423403178#0 1423403176#0 4401967#0 335462916"
+  r_bg_behren_udl: "131577612#0 320462163#0 1303648806#0 -1423403179#1 -1423403177 -326116286#2 -24913267#3 342968607#0"
+  r_bg_glinka_wilhelm: "-4588220#2 -1423265551#1 -1155764611#1 1423403176#0 4401967#0 335462916"
+  r_bg_franz_schadow: "43233756#0 1423265552#2 -326116286#2 -24913267#3 -155186522#1 1119936840#0 4402037#0 930343902"
+  r_bg_mid_doro_udl: "68711084#0 437325055#0 1125869405#0 38912785#0 24240246#0 1125871619#3 1170522574 236092221#0 342968607#0"
+  r_bg_mid_udl_doro: "1119935543#0 1119936840#0 1119937599#2 -108031933#2 -437325055#2 -176273730#2"
+  r_bg_mid_pariser_loop: "1119935543#0 1119936840#0 1119937599#2 24240245#0 210668637#0 424323348 24240246#0 1125871619#3 1170522574 236092221#0 342968607#0"
+
+background_flows:
+  - {id: f_bg_udl_wilhelm, route: r_bg_udl_wilhelm, begin: 0, end: 1200, probability: 0.03}
+  - {id: f_bg_behren_udl, route: r_bg_behren_udl, begin: 0, end: 1200, probability: 0.03}
+  - {id: f_bg_glinka_wilhelm, route: r_bg_glinka_wilhelm, begin: 0, end: 1200, probability: 0.02}
+  - {id: f_bg_franz_schadow, route: r_bg_franz_schadow, begin: 0, end: 1200, probability: 0.03}
+  - {id: f_bg_mid_doro_udl, route: r_bg_mid_doro_udl, begin: 0, end: 1200, probability: 0.03}
+  - {id: f_bg_mid_udl_doro, route: r_bg_mid_udl_doro, begin: 0, end: 1200, probability: 0.03}
+  - {id: f_bg_mid_pariser_loop, route: r_bg_mid_pariser_loop, begin: 0, end: 1200, probability: 0.02}
+
+scenarios:
+  normal:
+    description: Balanced baseline traffic flow across the corridor and city streets
+    lane_closures: []
+    flows:
+      - {id: f_main_nb_w, route: r_main_nb_west, begin: 0, end: 1200, probability: 0.08}
+      - {id: f_main_nb_e, route: r_main_nb_east, begin: 0, end: 1200, probability: 0.07}
+      - {id: f_main_sb_w, route: r_main_sb_west, begin: 0, end: 1200, probability: 0.07}
+      - {id: f_main_sb_e, route: r_main_sb_east, begin: 0, end: 1200, probability: 0.06}
+      - {id: f_k1_ew, route: r_k1_ew, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k1_we, route: r_k1_we, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k2_side_n, route: r_k2_side_north, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k2_side_s, route: r_k2_side_south, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k3_side_n, route: r_k3_side_north, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k3_side_w, route: r_k3_side_west, begin: 0, end: 1200, probability: 0.03}
+
+  surge:
+    description: Peak demand surge along the main Ebertstrasse arterial during 240-840s
+    lane_closures: []
+    flows:
+      - {id: f_nb_w_warm, route: r_main_nb_west, begin: 0, end: 240, probability: 0.08}
+      - {id: f_nb_e_warm, route: r_main_nb_east, begin: 0, end: 240, probability: 0.07}
+      - {id: f_sb_w_warm, route: r_main_sb_west, begin: 0, end: 240, probability: 0.07}
+      - {id: f_sb_e_warm, route: r_main_sb_east, begin: 0, end: 240, probability: 0.06}
+      - {id: f_nb_w_surge, route: r_main_nb_west, begin: 240, end: 840, probability: 0.24}
+      - {id: f_nb_e_surge, route: r_main_nb_east, begin: 240, end: 840, probability: 0.20}
+      - {id: f_sb_w_surge, route: r_main_sb_west, begin: 240, end: 840, probability: 0.18}
+      - {id: f_sb_e_surge, route: r_main_sb_east, begin: 240, end: 840, probability: 0.14}
+      - {id: f_nb_w_cool, route: r_main_nb_west, begin: 840, end: 1200, probability: 0.07}
+      - {id: f_nb_e_cool, route: r_main_nb_east, begin: 840, end: 1200, probability: 0.06}
+      - {id: f_sb_w_cool, route: r_main_sb_west, begin: 840, end: 1200, probability: 0.06}
+      - {id: f_sb_e_cool, route: r_main_sb_east, begin: 840, end: 1200, probability: 0.05}
+      - {id: f_k1_ew, route: r_k1_ew, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k1_we, route: r_k1_we, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k2_side_n, route: r_k2_side_north, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k2_side_s, route: r_k2_side_south, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k3_side_n, route: r_k3_side_north, begin: 0, end: 1200, probability: 0.04}
+      - {id: f_k3_side_w, route: r_k3_side_west, begin: 0, end: 1200, probability: 0.03}
+
+  bottleneck:
+    description: Heavy side-street inflow with single-lane closure between K3 and K2 during 240-840s
+    lane_closures:
+      - id: bottleneck_k3_k2_lane_closure
+        edge: "154041920"
+        lane: "154041920_0"
+        begin: 240
+        end: 840
+    flows:
+      - {id: f_main_nb_w, route: r_main_nb_west, begin: 0, end: 1200, probability: 0.08}
+      - {id: f_main_nb_e, route: r_main_nb_east, begin: 0, end: 1200, probability: 0.07}
+      - {id: f_main_sb_w, route: r_main_sb_west, begin: 0, end: 1200, probability: 0.09}
+      - {id: f_main_sb_e, route: r_main_sb_east, begin: 0, end: 1200, probability: 0.08}
+      - {id: f_k1_ew, route: r_k1_ew, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k1_we, route: r_k1_we, begin: 0, end: 1200, probability: 0.05}
+      - {id: f_k2_n_warm, route: r_k2_side_north, begin: 0, end: 240, probability: 0.05}
+      - {id: f_k2_s_warm, route: r_k2_side_south, begin: 0, end: 240, probability: 0.05}
+      - {id: f_k3_n_warm, route: r_k3_side_north, begin: 0, end: 240, probability: 0.04}
+      - {id: f_k3_w_warm, route: r_k3_side_west, begin: 0, end: 240, probability: 0.03}
+      - {id: f_k2_n_heavy, route: r_k2_side_north, begin: 240, end: 840, probability: 0.22}
+      - {id: f_k2_s_heavy, route: r_k2_side_south, begin: 240, end: 840, probability: 0.22}
+      - {id: f_k3_n_heavy, route: r_k3_side_north, begin: 240, end: 840, probability: 0.16}
+      - {id: f_k3_w_heavy, route: r_k3_side_west, begin: 240, end: 840, probability: 0.12}
+      - {id: f_k2_n_cool, route: r_k2_side_north, begin: 840, end: 1200, probability: 0.05}
+      - {id: f_k2_s_cool, route: r_k2_side_south, begin: 840, end: 1200, probability: 0.05}
+      - {id: f_k3_n_cool, route: r_k3_side_north, begin: 840, end: 1200, probability: 0.04}
+      - {id: f_k3_w_cool, route: r_k3_side_west, begin: 840, end: 1200, probability: 0.03}
