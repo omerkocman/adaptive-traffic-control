@@ -1,15 +1,15 @@
 services:
   kafka:
-    image: apache/kafka:3.8.1
-    container_name: traffic-kafka
+    image: apache/kafka:3.7.0
+    container_name: kafka
     ports:
-      - "29092:29092"
+      - "${KAFKA_HOST_PORT}:29092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
@@ -18,158 +18,83 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
-      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
-      interval: 5s
-      timeout: 5s
-      retries: 15
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1",
+        ]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks:
+      - traffic_net
 
   kafka-init:
-    image: apache/kafka:3.8.1
-    container_name: traffic-kafka-init
+    image: apache/kafka:3.7.0
+    container_name: kafka-init
     depends_on:
       kafka:
         condition: service_healthy
-    environment:
-      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
-      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
-      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
-      TOPIC_CONTROL_APPLIED: ${TOPIC_CONTROL_APPLIED:-traffic.control.applied}
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_RAW_TELEMETRY}" --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_WINDOWED_METRICS}" --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_CONTROL_COMMANDS}" --partitions 3 --replication-factor 1
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$${TOPIC_CONTROL_APPLIED}" --partitions 3 --replication-factor 1
-        echo "Kafka topics initialized:"
-        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
-
-  sumo:
-    build:
-      context: .
-      dockerfile: sumo/Dockerfile
-    container_name: traffic-sumo
-    ports:
-      - "${SUMO_PORT:-8813}:8813"
-    environment:
-      SCENARIO: ${SCENARIO:-bottleneck}
-      SUMO_SEED: ${SUMO_SEED:-42}
-      SUMO_PORT: 8813
-
-  producer:
-    build:
-      context: .
-      dockerfile: services/producer/Dockerfile
-    container_name: traffic-producer
-    depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-      sumo:
-        condition: service_started
-    environment:
-      SUMO_HOST: ${SUMO_HOST:-sumo}
-      SUMO_PORT: ${SUMO_PORT:-8813}
-      SCENARIO: ${SCENARIO:-bottleneck}
-      SUMO_SEED: ${SUMO_SEED:-42}
-      CONTROL_MODE: ${CONTROL_MODE:-adaptive}
-      STEP_DELAY_MS: ${STEP_DELAY_MS:-200}
-      LOOP_SIMULATION: ${LOOP_SIMULATION:-true}
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
-      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
-      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
-      TOPIC_CONTROL_APPLIED: ${TOPIC_CONTROL_APPLIED:-traffic.control.applied}
-
-  spark-processor:
-    build:
-      context: .
-      dockerfile: services/spark_processor/Dockerfile
-    container_name: traffic-spark
-    depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
-      TOPIC_RAW_TELEMETRY: ${TOPIC_RAW_TELEMETRY:-traffic.raw.telemetry}
-      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
-      SPARK_SHUFFLE_PARTITIONS: ${SPARK_SHUFFLE_PARTITIONS:-3}
-
-  decision-engine:
-    build:
-      context: .
-      dockerfile: services/decision_engine/Dockerfile
-    container_name: traffic-decision
-    depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-      spark-processor:
-        condition: service_started
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
-      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
-      TOPIC_CONTROL_COMMANDS: ${TOPIC_CONTROL_COMMANDS:-traffic.control.commands}
-      CONTROL_MODE: ${CONTROL_MODE:-adaptive}
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_RAW} --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_METRICS} --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic ${KAFKA_TOPIC_DECISIONS} --partitions 3 --replication-factor 1
+        echo "ALL KAFKA TOPICS CREATED."
+    networks:
+      - traffic_net
 
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
-    container_name: traffic-clickhouse
+    container_name: clickhouse
     ports:
-      - "${CLICKHOUSE_PORT:-8123}:8123"
-      - "9000:9000"
+      - "${CLICKHOUSE_HTTP_PORT}:8123"
+      - "${CLICKHOUSE_NATIVE_PORT}:9000"
     environment:
-      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-traffic}
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-trafficpass}
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     volumes:
-      - ./infrastructure/clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-      - clickhouse-data:/var/lib/clickhouse
+      - clickhouse_data:/var/lib/clickhouse
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
-      interval: 5s
+      test:
+        [
+          "CMD-SHELL",
+          "clickhouse-client --user $$CLICKHOUSE_USER --password $$CLICKHOUSE_PASSWORD --query 'SELECT 1'",
+        ]
+      interval: 10s
       timeout: 5s
-      retries: 15
-
-  clickhouse-sink:
-    build:
-      context: .
-      dockerfile: infrastructure/clickhouse/Dockerfile
-    container_name: traffic-clickhouse-sink
-    depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-      clickhouse:
-        condition: service_healthy
-    environment:
-      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
-      TOPIC_WINDOWED_METRICS: ${TOPIC_WINDOWED_METRICS:-traffic.metrics.windowed}
-      TOPIC_CONTROL_APPLIED: ${TOPIC_CONTROL_APPLIED:-traffic.control.applied}
-      CLICKHOUSE_HOST: ${CLICKHOUSE_HOST:-clickhouse}
-      CLICKHOUSE_PORT: 8123
-      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-traffic}
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-trafficpass}
+      retries: 10
+      start_period: 15s
+    networks:
+      - traffic_net
 
   grafana:
     image: grafana/grafana:11.2.0
-    container_name: traffic-grafana
+    container_name: grafana
     ports:
-      - "${GRAFANA_PORT:-3001}:3000"
+      - "${GRAFANA_PORT}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
     depends_on:
       clickhouse:
         condition: service_healthy
-    environment:
-      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
-      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
-      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-traffic}
-      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-trafficpass}
     volumes:
-      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks:
+      - traffic_net
+
+networks:
+  traffic_net:
+    driver: bridge
 
 volumes:
-  clickhouse-data:
+  clickhouse_data:
+  grafana_data:

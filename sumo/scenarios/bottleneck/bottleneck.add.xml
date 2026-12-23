@@ -1,8 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<additional>
-    <rerouter id="bottleneck_k3_k2_lane_closure" edges="154041920">
-        <interval begin="240" end="840">
-            <closingLaneReroute id="154041920_0" disallow="all" />
-        </interval>
-    </rerouter>
-</additional>
