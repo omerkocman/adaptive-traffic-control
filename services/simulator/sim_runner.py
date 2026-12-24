@@ -2,11 +2,14 @@ import json
 import os
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 import traci
-from kafka import KafkaProducer
+from kafka import KafkaConsumer, KafkaProducer, TopicPartition
 
 
 def discover_junctions() -> dict[str, dict]:
@@ -84,12 +87,46 @@ def collect_lane_metrics(lanes: list[str]) -> dict:
     }
 
 
-def build_kafka_producer(bootstrap_servers: str) -> KafkaProducer:
-    return KafkaProducer(
-        bootstrap_servers=bootstrap_servers.split(","),
-        key_serializer=lambda k: k.encode("utf-8"),
-        value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+def build_decision_consumer(bootstrap_servers: str, topic: str) -> KafkaConsumer:
+    """Assign all partitions directly at the tail for zero rebalance delay."""
+    consumer = KafkaConsumer(bootstrap_servers=bootstrap_servers.split(","))
+    partitions = consumer.partitions_for_topic(topic) or {0}
+    tps = [TopicPartition(topic, p) for p in sorted(partitions)]
+    consumer.assign(tps)
+    consumer.seek_to_end(*tps)
+    return consumer
+
+
+def write_decision_to_clickhouse(
+    row: dict,
+    host: str,
+    port: str,
+    database: str,
+    user: str,
+    password: str,
+) -> None:
+    """Insert an applied control decision (with E2E latency) into ClickHouse."""
+    query = urllib.parse.quote("INSERT INTO control_decisions FORMAT JSONEachRow")
+    url = f"http://{host}:{port}/?database={database}&query={query}"
+    payload = (json.dumps(row) + "\n").encode("utf-8")
+
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "X-ClickHouse-User": user,
+            "X-ClickHouse-Key": password,
+        },
     )
+
+    try:
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            if resp.status != 200:
+                print(f"[WARN] ClickHouse returned HTTP {resp.status}")
+    except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+        print(f"[WARN] Failed to write decision to ClickHouse: {exc}")
 
 
 def build_telemetry_event(
@@ -126,6 +163,63 @@ def build_telemetry_event(
     }
 
 
+def apply_pending_decisions(
+    consumer: KafkaConsumer,
+    run_id: str,
+    sim_time: float,
+    junctions: dict[str, dict],
+    ch_cfg: dict,
+) -> int:
+    """Non-blocking poll of traffic.decisions; apply program switches via TraCI."""
+    applied_count = 0
+    records_by_tp = consumer.poll(timeout_ms=0)
+
+    for messages in records_by_tp.values():
+        for msg in messages:
+            decision = json.loads(msg.value.decode("utf-8"))
+            if decision.get("run_id") != run_id:
+                continue
+
+            tl_id = decision.get("junction_id")
+            new_program = decision.get("new_program")
+            if tl_id not in junctions or not new_program:
+                continue
+
+            old_program = traci.trafficlight.getProgram(tl_id)
+            traci.trafficlight.setProgram(tl_id, new_program)
+            applied_at_ms = int(time.time() * 1000)
+
+            produced_at_ms = int(decision["produced_at_ms"])
+            decided_at_ms = int(decision["decided_at_ms"])
+            e2e_latency_ms = applied_at_ms - produced_at_ms
+
+            ch_row = {
+                "run_id": run_id,
+                "scenario": decision["scenario"],
+                "control_mode": decision["control_mode"],
+                "seed": int(decision["seed"]),
+                "junction_id": tl_id,
+                "sim_time": int(sim_time),
+                "density_level": decision["density_level"],
+                "old_program": old_program,
+                "new_program": new_program,
+                "reason": decision["reason"],
+                "produced_at_ms": produced_at_ms,
+                "decided_at_ms": decided_at_ms,
+                "applied_at_ms": applied_at_ms,
+                "e2e_latency_ms": e2e_latency_ms,
+            }
+            write_decision_to_clickhouse(ch_row, **ch_cfg)
+
+            print(
+                f"[APPLIED] t={int(sim_time):>4}s | {tl_id:<48} | "
+                f"{old_program} -> {new_program} | e2e={e2e_latency_ms}ms"
+            )
+            applied_count += 1
+
+    return applied_count
+
+
 def main() -> None:
     NET_DIR = os.getenv("SUMO_NETWORK_DIR", "sumo/network")
     NET_FILE = os.getenv("SUMO_NETWORK_FILE", "network.net.xml")
@@ -139,6 +233,15 @@ def main() -> None:
 
     KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
     TOPIC_RAW = os.getenv("KAFKA_TOPIC_RAW", "traffic.raw")
+    TOPIC_DECISIONS = os.getenv("KAFKA_TOPIC_DECISIONS", "traffic.decisions")
+
+    CH_CFG = {
+        "host": os.getenv("CLICKHOUSE_HOST", "clickhouse"),
+        "port": os.getenv("CLICKHOUSE_HTTP_PORT", "8123"),
+        "database": os.getenv("CLICKHOUSE_DB", "traffic_db"),
+        "user": os.getenv("CLICKHOUSE_USER", "traffic_user"),
+        "password": os.getenv("CLICKHOUSE_PASSWORD", "traffic_password"),
+    }
 
     NET_NAME = NET_FILE.removesuffix(".net.xml").removesuffix(".xml")
     NET_PATH = Path(NET_DIR) / NET_FILE
@@ -151,7 +254,7 @@ def main() -> None:
             sys.exit(1)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    RUN_ID = f"{SCENARIO}_{CONTROL_MODE}_s{SEED}_{ts}"
+    RUN_ID = os.getenv("RUN_ID") or f"{SCENARIO}_{CONTROL_MODE}_s{SEED}_{ts}"
 
     sumo_cmd = [
         "sumo",
@@ -162,14 +265,21 @@ def main() -> None:
         "--no-step-log",
     ]
 
-    producer = build_kafka_producer(KAFKA_BOOTSTRAP)
+    producer = KafkaProducer(bootstrap_servers=KAFKA_BOOTSTRAP.split(","))
+    decision_consumer = None
+    if CONTROL_MODE == "adaptive":
+        decision_consumer = build_decision_consumer(KAFKA_BOOTSTRAP, TOPIC_DECISIONS)
+        print(f"[INFO] Decision consumer ready: {TOPIC_DECISIONS}")
+
     print(f"[INFO] Kafka producer connected: {KAFKA_BOOTSTRAP} -> {TOPIC_RAW}")
     print(
-        f"[INFO] Starting SUMO | run_id={RUN_ID} | duration={SIM_DURATION}s | sleep={STEP_SLEEP}s"
+        f"[INFO] Starting SUMO | run_id={RUN_ID} | mode={CONTROL_MODE} "
+        f"| duration={SIM_DURATION}s | sleep={STEP_SLEEP}s"
     )
     traci.start(sumo_cmd)
 
     sent_count = 0
+    applied_total = 0
     try:
         junctions = discover_junctions()
         print(f"[INFO] Adaptive junctions discovered: {len(junctions)}")
@@ -177,6 +287,11 @@ def main() -> None:
         for step in range(1, SIM_DURATION + 1):
             traci.simulationStep()
             sim_time = traci.simulation.getTime()
+
+            if decision_consumer is not None:
+                applied_total += apply_pending_decisions(
+                    decision_consumer, RUN_ID, sim_time, junctions, CH_CFG
+                )
 
             for tl_id, info in junctions.items():
                 event = build_telemetry_event(
@@ -188,21 +303,35 @@ def main() -> None:
                     tl_id=tl_id,
                     info=info,
                 )
-                producer.send(TOPIC_RAW, key=tl_id, value=event)
+                producer.send(
+                    TOPIC_RAW,
+                    key=tl_id.encode("utf-8"),
+                    value=json.dumps(event).encode("utf-8"),
+                )
                 sent_count += 1
 
-            if step % 30 == 0:
+            if step % 10 == 0:
                 producer.flush()
-                print(f"[INFO] sim_time={int(sim_time):>4}s | sent={sent_count} msgs")
+
+            if step % 30 == 0:
+                print(
+                    f"[INFO] sim_time={int(sim_time):>4}s | sent={sent_count} msgs "
+                    f"| applied={applied_total} switches"
+                )
 
             if STEP_SLEEP > 0:
                 time.sleep(STEP_SLEEP)
 
         producer.flush()
-        print(f"[INFO] Simulation finished. Total messages sent: {sent_count}")
+        print(
+            f"[INFO] Simulation finished. Total sent: {sent_count} | "
+            f"Total plan switches applied: {applied_total}"
+        )
     finally:
         traci.close()
         producer.close()
+        if decision_consumer is not None:
+            decision_consumer.close()
         print("[INFO] TraCI and Kafka connections closed cleanly.")
 
 
