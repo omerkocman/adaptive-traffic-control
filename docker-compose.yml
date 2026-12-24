@@ -91,6 +91,23 @@ services:
     networks:
       - traffic_net
 
+  simulator:
+    build:
+      context: ./services/simulator
+    container_name: simulator
+    depends_on:
+      kafka:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./sumo:/app/sumo
+      - ./services/simulator:/app/services/simulator
+    networks:
+      - traffic_net
+
 networks:
   traffic_net:
     driver: bridge

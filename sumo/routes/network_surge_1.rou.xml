@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<routes>
+    <vType id="car" vClass="passenger" accel="2.6" decel="4.5" length="4.5" maxSpeed="13.9" sigma="0.5" />
+    <route id="r00" edges="1119935543#0 1119936840#0 1119937599#2 -108031933#2 -437325055#2 -176273730#2 154041912#0 1164203952#0" />
+    <route id="r01" edges="1119935543#0 1119936840#0 1119937599#2 -108031933#2 -437325055#2 -176273730#2 154041912#0 785302399#0 320420913#0 154041918#0" />
+    <route id="r02" edges="1119935543#0 155186522#0 24913267#0 326116286#0 1423403178#0 1423403176#0 4401967#0 335462916" />
+    <route id="r03" edges="555858098#0 154041920 320420916#0 1164203952#0" />
+    <route id="r04" edges="555858098#0 131577612#0 320462163#0 1303648806#0 4401967#0 335462916" />
+    <route id="r05" edges="555858098#0 131577612#0 320462163#0 1303648806#0 -1423403179#1 -1423403177 -326116286#2 -24913267#3 342968607#0" />
+    <route id="r06" edges="555858098#0 131577612#0 320462163#0 1303648806#0 -1423403179#1 -1423403177 -326116286#2 -24913267#3 -155186522#1 1119936840#0 4402037#0 930343902" />
+    <route id="r07" edges="78298215#0 785302399#0 320420913#0 154041918#0" />
+    <route id="r08" edges="78298215#0 785302399#0 320420913#0 131577612#0 320462163#0 1303648806#0 4401967#0 335462916" />
+    <route id="r09" edges="78298215#0 131577613#0 68711084#0 437325055#0 1125869405#0 38912785#0 24240246#0 1125871619#3 1170522574 236092221#0 342968607#0" />
+    <route id="r10" edges="78298215#0 131577613#0 68711084#0 437325055#0 1125869405#0 38912785#0 24240246#0 -132600840#1 4402037#0 930343902" />
+    <flow id="f_w0_r03" type="car" route="r03" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r04" type="car" route="r04" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r05" type="car" route="r05" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r06" type="car" route="r06" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r07" type="car" route="r07" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r08" type="car" route="r08" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r09" type="car" route="r09" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r10" type="car" route="r10" begin="0" end="300" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r00" type="car" route="r00" begin="0" end="300" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r01" type="car" route="r01" begin="0" end="300" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+    <flow id="f_w0_r02" type="car" route="r02" begin="0" end="300" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r03" type="car" route="r03" begin="300" end="900" vehsPerHour="300.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r04" type="car" route="r04" begin="300" end="900" vehsPerHour="300.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r05" type="car" route="r05" begin="300" end="900" vehsPerHour="300.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r06" type="car" route="r06" begin="300" end="900" vehsPerHour="300.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r07" type="car" route="r07" begin="300" end="900" vehsPerHour="75.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r08" type="car" route="r08" begin="300" end="900" vehsPerHour="75.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r09" type="car" route="r09" begin="300" end="900" vehsPerHour="75.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r10" type="car" route="r10" begin="300" end="900" vehsPerHour="75.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r00" type="car" route="r00" begin="300" end="900" vehsPerHour="100.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r01" type="car" route="r01" begin="300" end="900" vehsPerHour="100.0" departLane="best" departSpeed="max" />
+    <flow id="f_w1_r02" type="car" route="r02" begin="300" end="900" vehsPerHour="100.0" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r03" type="car" route="r03" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r04" type="car" route="r04" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r05" type="car" route="r05" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r06" type="car" route="r06" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r07" type="car" route="r07" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r08" type="car" route="r08" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r09" type="car" route="r09" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r10" type="car" route="r10" begin="900" end="1200" vehsPerHour="112.5" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r00" type="car" route="r00" begin="900" end="1200" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r01" type="car" route="r01" begin="900" end="1200" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+    <flow id="f_w2_r02" type="car" route="r02" begin="900" end="1200" vehsPerHour="150.0" departLane="best" departSpeed="max" />
+</routes>
