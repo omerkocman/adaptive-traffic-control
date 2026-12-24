@@ -129,6 +129,22 @@ services:
     networks:
       - traffic_net
 
+  decision-service:
+    build:
+      context: ./services/decision
+    container_name: decision-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    volumes:
+      - ./services/decision:/app/services/decision
+    networks:
+      - traffic_net
+
 networks:
   traffic_net:
     driver: bridge
