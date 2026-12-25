@@ -249,14 +249,15 @@ def generate_figures(comp_rows: list[dict], sys_metrics: dict, out_dir: Path) ->
         ax.set_xticks(x)
         ax.set_xticklabels(scenarios)
         ax.set_ylabel(ylabel)
-        ax.set_title(title)
-        ax.legend()
+        ax.set_title(title, pad=26)
+        ax.margins(y=0.22)
+        ax.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02), frameon=False)
         ax.grid(axis="y", linestyle="--", alpha=0.4)
         for bars in (b1, b2):
             ax.bar_label(bars, fmt=fmt, padding=3, fontsize=8)
 
         fig.tight_layout()
-        fig.savefig(out_dir / filename, dpi=180)
+        fig.savefig(out_dir / filename, dpi=180, facecolor="white")
         plt.close(fig)
 
     save_grouped_bar(
@@ -318,13 +319,14 @@ def generate_figures(comp_rows: list[dict], sys_metrics: dict, out_dir: Path) ->
         ax.set_xticks(x)
         ax.set_xticklabels(sc_lat)
         ax.set_ylabel("Milliseconds (ms)")
-        ax.set_title("End-to-End Control Latency by Scenario (Adaptive)")
-        ax.legend()
+        ax.set_title("End-to-End Control Latency by Scenario (Adaptive)", pad=26)
+        ax.margins(y=0.22)
+        ax.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02), frameon=False)
         ax.grid(axis="y", linestyle="--", alpha=0.4)
         for bars in (b1, b2):
             ax.bar_label(bars, fmt="%.0f", padding=3, fontsize=8)
         fig.tight_layout()
-        fig.savefig(out_dir / "e2e_latency_by_scenario.png", dpi=180)
+        fig.savefig(out_dir / "e2e_latency_by_scenario.png", dpi=180, facecolor="white")
         plt.close(fig)
 
     print(f"[INFO] Charts saved under: {out_dir}")

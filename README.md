@@ -232,7 +232,7 @@ Tüm senaryolar **3 farklı rastgele tohum (`42, 123, 2026`)** ile sabit ve adap
 | `surge_2` | Ort. Kuyruk Uzunluğu (araç/kavşak) | `4.59 ± 0.08` | `5.19 ± 0.09` | `+13.06%` |
 | `surge_2` | Tepe Kuyruk Uzunluğu (araç) | `26.67 ± 0.58` | `31.00 ± 0.00` | `+16.25%` |
 
-> **Metrik Notu:** `Ort. Kuyruk Uzunluğu` ve `Tepe Kuyruk Uzunluğu` değerleri ClickHouse `junction_metrics` tablosundaki 10 saniyelik kavşak pencerelerinden hesaplanmıştır. `junction_metrics.avg_waiting_time` alanı kavşaktaki tüm giriş şeritlerinin toplam beklemesini ölçtüğünden, araç başı ortalama bekleme süresinde SUMO `tripinfo` kaynaklı `avg_waiting_time_s` metriği esas alınmıştır.
+> **Metrik Notu:** `Ort. Kuyruk Uzunluğu` ve `Tepe Kuyruk Uzunluğu` değerleri ClickHouse `junction_metrics` tablosundaki 10 saniyelik kavşak pencerelerinden hesaplanmıştır. `junction_metrics.avg_waiting_time` alanı kavşaktaki tüm giriş şeritlerinin toplam beklemesini ölçtüğünden, araç başı ortalama bekleme süresinde SUMO `tripinfo` kaynaklı `avg_waiting_time_s` metriği esas alınmıştır. Grafana/ClickHouse'taki hız (`junction_metrics.avg_speed`, ör. `surge_1` s42 için `10.49 m/s`) anlık kavşak giriş hızını; `tripinfo` tablosundaki hız (`avg_speed_ms`, ör. `5.76 m/s`) dur-kalk ve beklemeler dahil tüm rota ortalamasını gösterir.
 
 ### 8.3 Senaryo Bazlı Kontrol Kararlılığı ve Gecikme
 | Senaryo | Ort. Plan Değişimi | Ort. E2E Gecikme (ms) | Maks. E2E Gecikme (ms) |
@@ -243,14 +243,12 @@ Tüm senaryolar **3 farklı rastgele tohum (`42, 123, 2026`)** ile sabit ve adap
 
 ### 8.4 Karşılaştırma Grafikleri
 
-![Ortalama Bekleme Süresi](results/figures/waiting_time_comparison.png)
-![Ortalama Kuyruk Uzunluğu](results/figures/queue_length_comparison.png)
-![Throughput Karşılaştırması](results/figures/throughput_comparison.png)
-![Ortalama Seyahat Süresi](results/figures/travel_time_comparison.png)
-![Ortalama Zaman Kaybı](results/figures/time_loss_comparison.png)
-![Ortalama Duruş Sayısı](results/figures/stops_comparison.png)
-![Ortalama Hız](results/figures/speed_comparison.png)
-![Uçtan Uca Karar Gecikmesi](results/figures/e2e_latency_by_scenario.png)
+| Performans Karşılaştırması | Performans Karşılaştırması |
+| :---: | :---: |
+| ![Ortalama Bekleme Süresi](results/figures/waiting_time_comparison.png) | ![Ortalama Kuyruk Uzunluğu](results/figures/queue_length_comparison.png) |
+| ![Throughput Karşılaştırması](results/figures/throughput_comparison.png) | ![Ortalama Seyahat Süresi](results/figures/travel_time_comparison.png) |
+| ![Ortalama Zaman Kaybı](results/figures/time_loss_comparison.png) | ![Ortalama Duruş Sayısı](results/figures/stops_comparison.png) |
+| ![Ortalama Hız](results/figures/speed_comparison.png) | ![Uçtan Uca Karar Gecikmesi](results/figures/e2e_latency_by_scenario.png) |
 
 ### 8.5 Canlı İzleme Paneli (Grafana)
 
@@ -271,4 +269,4 @@ Deney sonuçları, büyük veri tabanlı gerçek zamanlı geri besleme döngüs�
    - **Koordinasyonsuz Yerel Karar:** Her kavşak kendi yerel kuyruğuna göre bağımsız karar vermektedir. `surge_2` senaryosunda bir kavşakta uzatılan yeşil faz, akış yönündeki komşu kavşakta (`offset` koordinasyonu olmadan) kuyruk birikmesini tetikleyerek ortalama kuyruk uzunluğunu (`+13.06%`) ve bekleme süresini (`+7.82%`) artırmıştır.
    - **Eşik Kalibrasyonu:** `DECISION_MED_ENTER_QUEUE=1.5` eşiği `normal` trafikte dahi kavşakları sürekli `plan_low` ve `plan_medium` arasında salınıma sokmuştur. Gelecek çalışmada faz bitiminde (phase-aligned) plan geçişi, komşu kavşaklar arası yeşil dalga (offset) koordinasyonu ve senaryo bazlı daha geniş ölü bant (hysteresis) ayarları ile `normal` ve `surge_2` performansı da iyileştirilebilir.
 
-Detaylı akademik rapor taslağı için bkz. [docs/final_report.md](docs/final_report.md).
+Detaylı akademik rapor için bkz. [docs/final_report.md](docs/final_report.md).
