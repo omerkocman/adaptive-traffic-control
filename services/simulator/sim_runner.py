@@ -11,6 +11,12 @@ from pathlib import Path
 import traci
 from kafka import KafkaConsumer, KafkaProducer, TopicPartition
 
+from metrics_collector import (
+    build_run_summary,
+    parse_tripinfo,
+    write_run_summary_to_clickhouse,
+)
+
 
 def discover_junctions() -> dict[str, dict]:
     """Find adaptive-ready traffic lights and split incoming lanes into dir1/dir2."""
@@ -169,9 +175,9 @@ def apply_pending_decisions(
     sim_time: float,
     junctions: dict[str, dict],
     ch_cfg: dict,
-) -> int:
+) -> list[int]:
     """Non-blocking poll of traffic.decisions; apply program switches via TraCI."""
-    applied_count = 0
+    latencies: list[int] = []
     records_by_tp = consumer.poll(timeout_ms=0)
 
     for messages in records_by_tp.values():
@@ -215,9 +221,9 @@ def apply_pending_decisions(
                 f"[APPLIED] t={int(sim_time):>4}s | {tl_id:<48} | "
                 f"{old_program} -> {new_program} | e2e={e2e_latency_ms}ms"
             )
-            applied_count += 1
+            latencies.append(e2e_latency_ms)
 
-    return applied_count
+    return latencies
 
 
 def main() -> None:
@@ -240,7 +246,7 @@ def main() -> None:
         "port": os.getenv("CLICKHOUSE_HTTP_PORT", "8123"),
         "database": os.getenv("CLICKHOUSE_DB", "traffic_db"),
         "user": os.getenv("CLICKHOUSE_USER", "traffic_user"),
-        "password": os.getenv("CLICKHOUSE_PASSWORD", "traffic_password"),
+        "password": os.getenv("CLICKHOUSE_PASSWORD", ""),
     }
 
     NET_NAME = NET_FILE.removesuffix(".net.xml").removesuffix(".xml")
@@ -256,12 +262,17 @@ def main() -> None:
     ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     RUN_ID = os.getenv("RUN_ID") or f"{SCENARIO}_{CONTROL_MODE}_s{SEED}_{ts}"
 
+    OUTPUT_DIR = Path(os.getenv("SUMO_OUTPUT_DIR", "/tmp/sumo_outputs"))
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    tripinfo_path = OUTPUT_DIR / f"{RUN_ID}_tripinfo.xml"
+
     sumo_cmd = [
         "sumo",
         "-n", str(NET_PATH),
         "-a", str(TLS_PATH),
         "-r", str(ROUTE_PATH),
         "--seed", str(SEED),
+        "--tripinfo-output", str(tripinfo_path),
         "--no-step-log",
     ]
 
@@ -280,6 +291,12 @@ def main() -> None:
 
     sent_count = 0
     applied_total = 0
+    departed_total = 0
+    teleport_total = 0
+    unfinished_vehicles = 0
+    e2e_latencies_ms: list[int] = []
+    sim_completed = False
+
     try:
         junctions = discover_junctions()
         print(f"[INFO] Adaptive junctions discovered: {len(junctions)}")
@@ -287,11 +304,15 @@ def main() -> None:
         for step in range(1, SIM_DURATION + 1):
             traci.simulationStep()
             sim_time = traci.simulation.getTime()
+            departed_total += traci.simulation.getDepartedNumber()
+            teleport_total += traci.simulation.getStartingTeleportNumber()
 
             if decision_consumer is not None:
-                applied_total += apply_pending_decisions(
+                latencies = apply_pending_decisions(
                     decision_consumer, RUN_ID, sim_time, junctions, CH_CFG
                 )
+                e2e_latencies_ms.extend(latencies)
+                applied_total += len(latencies)
 
             for tl_id, info in junctions.items():
                 event = build_telemetry_event(
@@ -323,6 +344,8 @@ def main() -> None:
                 time.sleep(STEP_SLEEP)
 
         producer.flush()
+        unfinished_vehicles = traci.vehicle.getIDCount()
+        sim_completed = True
         print(
             f"[INFO] Simulation finished. Total sent: {sent_count} | "
             f"Total plan switches applied: {applied_total}"
@@ -333,6 +356,35 @@ def main() -> None:
         if decision_consumer is not None:
             decision_consumer.close()
         print("[INFO] TraCI and Kafka connections closed cleanly.")
+
+    if sim_completed and tripinfo_path.exists():
+        trip_stats = parse_tripinfo(tripinfo_path)
+        summary = build_run_summary(
+            run_id=RUN_ID,
+            scenario=SCENARIO,
+            control_mode=CONTROL_MODE,
+            seed=SEED,
+            sim_duration_s=SIM_DURATION,
+            departed_vehicles=departed_total,
+            unfinished_vehicles=unfinished_vehicles,
+            teleport_count=teleport_total,
+            plan_switches=applied_total,
+            e2e_latencies_ms=e2e_latencies_ms,
+            trip_stats=trip_stats,
+        )
+        write_run_summary_to_clickhouse(summary, **CH_CFG)
+        print(
+            f"[SUMMARY] arrived={summary['arrived_vehicles']}/{summary['departed_vehicles']} | "
+            f"unfinished={summary['unfinished_vehicles']} | teleports={summary['teleport_count']} | "
+            f"throughput={summary['throughput_veh_per_hour']:.1f} veh/h | "
+            f"travel={summary['avg_travel_time_s']:.2f}s | wait={summary['avg_waiting_time_s']:.2f}s | "
+            f"timeLoss={summary['avg_time_loss_s']:.2f}s | stops={summary['avg_stops']:.2f} | "
+            f"speed={summary['avg_speed_ms']:.2f}m/s"
+        )
+        if os.getenv("KEEP_TRIPINFO", "0") != "1":
+            tripinfo_path.unlink(missing_ok=True)
+    elif sim_completed:
+        print(f"[WARN] Tripinfo file not found after run: {tripinfo_path}")
 
 
 if __name__ == "__main__":
