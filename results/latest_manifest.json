@@ -1,0 +1,78 @@
+{
+  "batch_tag": "exp_20261225_surge2",
+  "started_at_utc": "2026-12-25T12:58:58.734575+00:00",
+  "duration_s": 1200,
+  "step_sleep_s": 0.1,
+  "scenarios": [
+    "surge_2"
+  ],
+  "modes": [
+    "fixed",
+    "adaptive"
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "total_planned": 6,
+  "runs": [
+    {
+      "run_id": "surge_2_fixed_s42_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "fixed",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 176.5,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_2_adaptive_s42_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "adaptive",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 199.0,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_2_fixed_s123_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "fixed",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 182.4,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_2_adaptive_s123_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "adaptive",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 217.1,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_2_fixed_s2026_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "fixed",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 205.4,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_2_adaptive_s2026_exp_20261225_surge2",
+      "scenario": "surge_2",
+      "control_mode": "adaptive",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 212.9,
+      "metrics_rows": 720
+    }
+  ],
+  "finished_at_utc": "2026-12-25T13:19:42.857632+00:00",
+  "completed_summaries": 6,
+  "failures": 0
+}

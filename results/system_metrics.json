@@ -1,0 +1,31 @@
+{
+  "total_runs": 18,
+  "adaptive_runs": 9,
+  "total_teleports": 0,
+  "complete_window_runs": 18,
+  "expected_windows_per_run": 720,
+  "avg_wall_time_s": 181.48,
+  "avg_raw_records_per_sec": 39.92,
+  "avg_window_records_per_sec": 3.99,
+  "overall_avg_e2e_latency_ms": 967.3,
+  "overall_max_e2e_latency_ms": 1956,
+  "avg_plan_switches_by_scenario": {
+    "normal": 92.3,
+    "surge_1": 85.7,
+    "surge_2": 72.0
+  },
+  "e2e_latency_by_scenario": {
+    "normal": {
+      "avg_ms": 922.3,
+      "max_ms": 1549
+    },
+    "surge_1": {
+      "avg_ms": 882.8,
+      "max_ms": 1434
+    },
+    "surge_2": {
+      "avg_ms": 1096.7,
+      "max_ms": 1956
+    }
+  }
+}
