@@ -1,0 +1,131 @@
+{
+  "batch_tag": "exp_20261225_050716",
+  "started_at_utc": "2026-12-25T05:07:29.924691+00:00",
+  "duration_s": 1200,
+  "step_sleep_s": 0.1,
+  "scenarios": [
+    "normal",
+    "surge_1",
+    "surge_2"
+  ],
+  "modes": [
+    "fixed",
+    "adaptive"
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "total_planned": 18,
+  "runs": [
+    {
+      "run_id": "normal_fixed_s42_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "fixed",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 172.8,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "normal_adaptive_s42_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "adaptive",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 172.6,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "normal_fixed_s123_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "fixed",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 172.3,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "normal_adaptive_s123_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "adaptive",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 172.0,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "normal_fixed_s2026_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "fixed",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 170.7,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "normal_adaptive_s2026_exp_20261225_050716",
+      "scenario": "normal",
+      "control_mode": "adaptive",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 178.6,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_fixed_s42_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "fixed",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 171.0,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_adaptive_s42_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "adaptive",
+      "seed": 42,
+      "status": "ok",
+      "wall_time_s": 172.5,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_fixed_s123_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "fixed",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 170.7,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_adaptive_s123_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "adaptive",
+      "seed": 123,
+      "status": "ok",
+      "wall_time_s": 176.8,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_fixed_s2026_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "fixed",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 170.8,
+      "metrics_rows": 720
+    },
+    {
+      "run_id": "surge_1_adaptive_s2026_exp_20261225_050716",
+      "scenario": "surge_1",
+      "control_mode": "adaptive",
+      "seed": 2026,
+      "status": "ok",
+      "wall_time_s": 172.6,
+      "metrics_rows": 720
+    }
+  ]
+}
