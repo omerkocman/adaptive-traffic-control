@@ -43,3 +43,29 @@ CREATE TABLE IF NOT EXISTS control_decisions (
 )
 ENGINE = MergeTree()
 ORDER BY (run_id, junction_id, sim_time, created_at);
+
+CREATE TABLE IF NOT EXISTS run_summaries (
+    run_id String,
+    scenario String,
+    control_mode String,
+    seed UInt32,
+    sim_duration_s UInt32,
+    departed_vehicles UInt32,
+    arrived_vehicles UInt32,
+    unfinished_vehicles UInt32,
+    teleport_count UInt32,
+    throughput_veh_per_hour Float32,
+    avg_travel_time_s Float32,
+    avg_waiting_time_s Float32,
+    avg_time_loss_s Float32,
+    avg_stops Float32,
+    total_stops UInt32,
+    avg_speed_ms Float32,
+    avg_route_length_m Float32,
+    plan_switches UInt32,
+    avg_e2e_latency_ms Nullable(Float32),
+    max_e2e_latency_ms Nullable(Int64),
+    created_at DateTime64(3, 'UTC') DEFAULT now64(3)
+)
+ENGINE = MergeTree()
+ORDER BY (scenario, control_mode, seed, run_id);
