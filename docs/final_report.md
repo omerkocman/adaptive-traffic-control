@@ -215,7 +215,12 @@ Adil karşılaştırma sağlamak amacıyla tüm deneyler `scripts/run_experiment
 ![Ortalama Hız](../results/figures/speed_comparison.png)
 ![Uçtan Uca Karar Gecikmesi](../results/figures/e2e_latency_by_scenario.png)
 
-> **Grafana Canlı Panel Görseli:** Teslim PDF’i hazırlanırken Grafana (`http://localhost:3000`, `Adaptive Traffic Signal Control — Live Monitor`) üzerinden `surge_1` (`2026-12-25 05:25–05:45 UTC`) veya `surge_2` (`2026-12-25 12:58–13:20 UTC`) aralığına ait canlı panel ekran görüntüsü alınarak `results/figures/grafana_dashboard.png` konumuna eklenecektir.
+### 6.5 Canlı İzleme Paneli (Grafana)
+
+Aşağıdaki ekran görüntüleri, `surge_1` senaryosunda adaptif kontrol koşumu (`surge_1_adaptive_s42_exp_20261225_050716`) sırasında ClickHouse üzerinden beslenen *Adaptive Traffic Signal Control — Live Monitor* panosunu göstermektedir. Pano üzerinde 6 adaptif kavşağın anlık kuyruk, bekleme, ortalama hız değerleri, aktif sinyal planı geçiş çizelgesi, uçtan uca karar gecikmesi (`862 ms` ortalama) ve 89 adet kontrol kararının zaman çizelgesi izlenebilmektedir:
+
+![Grafana Canlı İzleme Paneli — Üst Görünüm](../results/figures/grafana_dashboard.png)
+![Grafana Canlı İzleme Paneli — Alt Görünüm](../results/figures/grafana_dashboard_decisions.png)
 
 ---
 

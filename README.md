@@ -252,7 +252,12 @@ Tüm senaryolar **3 farklı rastgele tohum (`42, 123, 2026`)** ile sabit ve adap
 ![Ortalama Hız](results/figures/speed_comparison.png)
 ![Uçtan Uca Karar Gecikmesi](results/figures/e2e_latency_by_scenario.png)
 
-> **Canlı Grafana Paneli Ekran Görüntüsü Notu:** Grafana servisi (`http://localhost:3000`) bu doküman hazırlanırken çalışır durumda olmadığı için sahte görsel eklenmemiştir. Grafana ayağa kaldırıldığında (`docker compose up -d grafana`) `Adaptive Traffic Signal Control — Live Monitor` panosunda `surge_1` için `2026-12-25 05:25–05:45 UTC` veya `surge_2` için `2026-12-25 12:58–13:20 UTC` zaman aralığı seçilerek alınacak canlı ekran görüntüsü `results/figures/grafana_dashboard.png` olarak eklenebilir.
+### 8.5 Canlı İzleme Paneli (Grafana)
+
+Aşağıdaki görseller, `surge_1` senaryosunun adaptif kontrol koşumu (`surge_1_adaptive_s42_exp_20261225_050716`, 6 adaptif kavşak, 89 plan değişimi, ortalama `862 ms` E2E gecikme) için ClickHouse verisi üzerinden gerçek zamanlı olarak beslenen Grafana panosunu göstermektedir:
+
+![Grafana Canlı İzleme Paneli — Üst Görünüm (KPI, Kuyruk, Bekleme ve Aktif Sinyal Planı)](results/figures/grafana_dashboard.png)
+![Grafana Canlı İzleme Paneli — Alt Görünüm (Hız, E2E Gecikme ve Kontrol Kararları Zaman Çizelgesi)](results/figures/grafana_dashboard_decisions.png)
 
 ---
 
