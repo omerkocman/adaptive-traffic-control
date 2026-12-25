@@ -17,6 +17,8 @@ METRICS = [
     ("avg_time_loss_s", "Avg Time Loss (s)", "lower"),
     ("avg_stops", "Avg Stops per Vehicle", "lower"),
     ("avg_speed_ms", "Avg Speed (m/s)", "higher"),
+    ("avg_queue_length", "Avg Queue Length (veh/junction)", "lower"),
+    ("max_queue_length", "Peak Max Queue Length (veh)", "lower"),
 ]
 
 
@@ -91,6 +93,8 @@ def compute_comparison(
         for key, label, better in METRICS:
             f_clean = [v for r in fixed_rows if (v := to_float(r.get(key))) is not None]
             a_clean = [v for r in adapt_rows if (v := to_float(r.get(key))) is not None]
+            if not f_clean or not a_clean:
+                continue
             f_mean, f_std = mean_std(f_clean)
             a_mean, a_std = mean_std(a_clean)
             pct = ((a_mean - f_mean) / f_mean * 100.0) if f_mean != 0 else 0.0
@@ -189,6 +193,8 @@ def write_markdown_report(comp_rows: list[dict], sys_metrics: dict, out_path: Pa
 
     lines.extend(
         [
+            "",
+            "> **Note:** `avg_queue_length` and `max_queue_length` are aggregated from ClickHouse `junction_metrics` (per-junction 10 s windows across all 6 adaptive junctions). Because `junction_metrics.avg_waiting_time` sums lane waiting times per junction, per-vehicle waiting time in the table above uses SUMO `tripinfo` (`avg_waiting_time_s`).",
             "",
             "## Adaptive Control Latency & Stability",
             "",
@@ -291,6 +297,14 @@ def generate_figures(comp_rows: list[dict], sys_metrics: dict, out_dir: Path) ->
         "speed_comparison.png",
         fmt="%.2f",
     )
+    if all((s, "avg_queue_length") in lookup for s in scenarios):
+        save_grouped_bar(
+            "avg_queue_length",
+            "Vehicles / junction",
+            "Average Queue Length: Fixed vs Adaptive",
+            "queue_length_comparison.png",
+            fmt="%.2f",
+        )
 
     sc_lat = list(sys_metrics["e2e_latency_by_scenario"].keys())
     if sc_lat:
@@ -316,9 +330,25 @@ def generate_figures(comp_rows: list[dict], sys_metrics: dict, out_dir: Path) ->
     print(f"[INFO] Charts saved under: {out_dir}")
 
 
+def merge_queue_csv(rows: list[dict], queue_csv: Path) -> None:
+    if not queue_csv.exists():
+        print(f"[WARN] Queue CSV not found, skipping: {queue_csv}")
+        return
+    by_run_id: dict[str, dict] = {}
+    with queue_csv.open("r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            by_run_id[row["run_id"]] = row
+    for row in rows:
+        q = by_run_id.get(row["run_id"])
+        if q:
+            row["avg_queue_length"] = q["avg_queue_length"]
+            row["max_queue_length"] = q["max_queue_length"]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Merge and analyze SUMO experiment CSV outputs.")
     parser.add_argument("--inputs", nargs="+", required=True)
+    parser.add_argument("--queue-csv", default=None)
     parser.add_argument("--out-dir", default="results")
     parser.add_argument("--expected-windows", type=int, default=720)
     parser.add_argument("--junctions", type=int, default=6)
@@ -332,6 +362,9 @@ def main() -> None:
         raise SystemExit("[ERROR] No rows loaded from provided CSV inputs.")
     if len(rows) != 18:
         print(f"[WARN] Expected 18 runs, loaded {len(rows)}.")
+
+    if args.queue_csv:
+        merge_queue_csv(rows, Path(args.queue_csv))
 
     merged_csv = out_dir / "all_18_run_summaries.csv"
     comp_csv = out_dir / "comparison_summary.csv"

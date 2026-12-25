@@ -20,6 +20,8 @@
 | `normal` | Avg Time Loss (s) | 62.11 ± 1.48 | 65.95 ± 0.90 | +6.19% |
 | `normal` | Avg Stops per Vehicle | 1.63 ± 0.03 | 1.64 ± 0.06 | +1.02% |
 | `normal` | Avg Speed (m/s) | 6.39 ± 0.08 | 6.21 ± 0.06 | -2.76% |
+| `normal` | Avg Queue Length (veh/junction) | 2.70 ± 0.04 | 2.95 ± 0.05 | +9.26% |
+| `normal` | Peak Max Queue Length (veh) | 21.00 ± 0.00 | 23.00 ± 0.00 | +9.52% |
 | `surge_1` | Departed Vehicles | 522.00 ± 1.00 | 541.00 ± 0.00 | +3.64% |
 | `surge_1` | Arrived Vehicles | 432.67 ± 0.58 | 468.67 ± 2.31 | +8.32% |
 | `surge_1` | Unfinished Vehicles | 89.33 ± 1.53 | 72.33 ± 2.31 | -19.03% |
@@ -29,6 +31,8 @@
 | `surge_1` | Avg Time Loss (s) | 75.02 ± 0.83 | 73.48 ± 2.44 | -2.05% |
 | `surge_1` | Avg Stops per Vehicle | 1.82 ± 0.02 | 1.81 ± 0.07 | -0.73% |
 | `surge_1` | Avg Speed (m/s) | 5.72 ± 0.03 | 5.76 ± 0.08 | +0.76% |
+| `surge_1` | Avg Queue Length (veh/junction) | 3.61 ± 0.11 | 3.50 ± 0.10 | -3.15% |
+| `surge_1` | Peak Max Queue Length (veh) | 27.00 ± 0.00 | 23.67 ± 1.53 | -12.35% |
 | `surge_2` | Departed Vehicles | 541.00 ± 0.00 | 541.00 ± 0.00 | 0.00% |
 | `surge_2` | Arrived Vehicles | 403.00 ± 1.00 | 392.33 ± 2.52 | -2.65% |
 | `surge_2` | Unfinished Vehicles | 138.00 ± 1.00 | 148.67 ± 2.52 | +7.73% |
@@ -38,6 +42,10 @@
 | `surge_2` | Avg Time Loss (s) | 64.03 ± 1.06 | 67.27 ± 1.63 | +5.06% |
 | `surge_2` | Avg Stops per Vehicle | 1.61 ± 0.04 | 1.64 ± 0.06 | +2.28% |
 | `surge_2` | Avg Speed (m/s) | 6.32 ± 0.06 | 6.17 ± 0.08 | -2.32% |
+| `surge_2` | Avg Queue Length (veh/junction) | 4.59 ± 0.08 | 5.19 ± 0.09 | +13.06% |
+| `surge_2` | Peak Max Queue Length (veh) | 26.67 ± 0.58 | 31.00 ± 0.00 | +16.25% |
+
+> **Note:** `avg_queue_length` and `max_queue_length` are aggregated from ClickHouse `junction_metrics` (per-junction 10 s windows across all 6 adaptive junctions). Because `junction_metrics.avg_waiting_time` sums lane waiting times per junction, per-vehicle waiting time in the table above uses SUMO `tripinfo` (`avg_waiting_time_s`).
 
 ## Adaptive Control Latency & Stability
 
